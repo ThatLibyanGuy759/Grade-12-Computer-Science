@@ -9,6 +9,10 @@
 
 using namespace std;
 
+
+//i put the colors in a namespace to make things easier for myself
+//using the namespace becasue it is easier to call each color by the actual color name than to retype the color command each time
+
 namespace Color{
     const string reset = "\033[0m";
     const string red = "\033[31m";
@@ -19,6 +23,8 @@ namespace Color{
     const string cyan = "\033[36m";
 }
 
+
+//elemetns of enemies
 enum class Element{
     Fire,
     Water,
@@ -27,6 +33,7 @@ enum class Element{
     Neutral
 };
 
+//get the element name
 inline string getElementName(Element element){
     switch (element){
         case Element::Fire: return "Fire";
@@ -37,12 +44,16 @@ inline string getElementName(Element element){
     }
 }
 
+//random number variable we use to well... call a random number
+//this is quiet usefull as there is a lot of ARG in this so rather than remaking the generator we can js call it
+
 inline int randomNumber(int minimum, int maximum){
     static mt19937 generator(random_device{}());
     uniform_int_distribution<int> distribution(minimum, maximum);
     return distribution(generator);
 }
 
+//enitiy class, has all the stats n stuff
 class Entity{
     private:
         int maxHealth;
@@ -102,6 +113,7 @@ class Entity{
             }
         }
 
+        //using a loop to check how much health the entity has and how much their missing so then we can call the right symbol and color it right
         void showHealthBar() const{
             int totalBars = 20;
             int filledBars = currentHealth * totalBars / maxHealth;
@@ -119,18 +131,21 @@ class Entity{
         }
 };
 
+//player class
 class Player : public Entity{
     public:
         Player(string name, int maxHealth, int attackDamage, int defense, int speed, Element element)
             : Entity(name, maxHealth, attackDamage, defense, speed, element){}
 };
 
+//enemy class
 class Enemy : public Entity{
     public:
         Enemy(string name, int maxHealth, int attackDamage, int defense, int speed, Element element)
             : Entity(name, maxHealth, attackDamage, defense, speed, element){}
 };
 
+//item class shows elements and what it can do essentially
 class Item{
     private:
         string name;
@@ -168,7 +183,7 @@ class Item{
         }
 };
 
-// Fire beats Earth, Earth beats Wind, Wind beats Water, and Water beats Fire.
+//Fire beats Earth, Earth beats Wind, Wind beats Water, and Water beats Fire.
 inline bool hasElementAdvantage(Element attacker, Element defender){
     return (attacker == Element::Fire && defender == Element::Earth)
         || (attacker == Element::Earth && defender == Element::Wind)
@@ -176,10 +191,12 @@ inline bool hasElementAdvantage(Element attacker, Element defender){
         || (attacker == Element::Water && defender == Element::Fire);
 }
 
+//weakness essentially
 inline bool hasElementDisadvantage(Element attacker, Element defender){
     return hasElementAdvantage(defender, attacker);
 }
 
+//how to calculate the damage the enemy/player took
 inline int calculateDamage(int attackDamage, Element attackElement, const Entity& defender, bool critical = false){
     int damage = attackDamage;
 
@@ -196,6 +213,7 @@ inline int calculateDamage(int attackDamage, Element attackElement, const Entity
     return max(1, damage - defender.getDefense());
 }
 
+//see if the enemy dogdged
 inline bool shouldDodge(const Entity& defender, const Entity& attacker){
     int dodgeChance = max(5, min(25, 10 + (defender.getSpeed() - attacker.getSpeed()) * 2));
     return randomNumber(1, 100) <= dodgeChance;
